@@ -1,12 +1,12 @@
-import type {
-	INodeExecutionData,
-	IPairedItemData,
-	IRunExecutionData,
-	ISourceData,
-	ITaskData,
+import {
+	createRunExecutionData,
+	type INodeExecutionData,
+	type IPairedItemData,
+	type ISourceData,
+	type ITaskData,
 } from 'n8n-workflow';
 
-import { previousTaskData, findPairedItemTroughWorkflowData } from './workflow-backtracking';
+import { previousTaskData, findPairedItemThroughWorkflowData } from './workflow-backtracking';
 
 describe('backtracking.ts', () => {
 	describe('previousTaskData', () => {
@@ -186,82 +186,82 @@ describe('backtracking.ts', () => {
 		});
 	});
 
-	describe('findPairedItemTroughWorkflowData', () => {
+	describe('findPairedItemThroughWorkflowData', () => {
 		it('should return undefined when lastNodeExecuted is undefined', () => {
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {},
 					lastNodeExecuted: undefined,
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBeUndefined();
 		});
 
 		it('should return undefined when no run data exists for lastNodeExecuted', () => {
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBeUndefined();
 		});
 
 		it('should return undefined when run data is empty', () => {
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [],
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBeUndefined();
 		});
 
 		it('should return undefined when task data is undefined', () => {
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [undefined as any],
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBeUndefined();
 		});
 
 		it('should return paired item when no previous task data exists', () => {
 			const expectedPairedItem: IPairedItemData = { item: 0 };
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [
@@ -275,13 +275,13 @@ describe('backtracking.ts', () => {
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: expectedPairedItem,
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBe(expectedPairedItem);
 		});
@@ -292,7 +292,7 @@ describe('backtracking.ts', () => {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [
@@ -317,9 +317,9 @@ describe('backtracking.ts', () => {
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBe(finalPairedItem);
 		});
@@ -330,12 +330,12 @@ describe('backtracking.ts', () => {
 				json: { test: 'value' },
 				pairedItem: { item: 0, input: 1 },
 			};
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [
 							{
-								source: [{ previousNode: 'node2' }],
+								source: [null, { previousNode: 'node2', previousNodeOutput: 1 }],
 								data: { main: [[item]] },
 								executionTime: 100,
 								executionStatus: 'success',
@@ -353,9 +353,9 @@ describe('backtracking.ts', () => {
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBe(finalPairedItem);
 		});
@@ -368,7 +368,7 @@ describe('backtracking.ts', () => {
 				pairedItem: 2, // Numeric paired item
 			};
 
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [
@@ -399,16 +399,16 @@ describe('backtracking.ts', () => {
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 5);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 5);
 
 			expect(result).toBe(finalPairedItem);
 		});
 
 		it('should handle multiple levels of backtracking', () => {
 			const finalPairedItem: IPairedItemData = { item: 10 };
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [
@@ -440,20 +440,20 @@ describe('backtracking.ts', () => {
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBe(finalPairedItem);
 		});
 
 		it('should use last run data when multiple runs exist', () => {
 			const finalPairedItem: IPairedItemData = { item: 15 };
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [
@@ -483,19 +483,19 @@ describe('backtracking.ts', () => {
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBe(finalPairedItem);
 		});
 
 		it('should handle missing nodeInformationArray gracefully', () => {
-			const workflowRunData: IRunExecutionData = {
+			const workflowRunData = createRunExecutionData({
 				resultData: {
 					runData: {
 						node1: [
@@ -518,15 +518,98 @@ describe('backtracking.ts', () => {
 					},
 					lastNodeExecuted: 'node1',
 				},
-			};
+			});
 			const item: INodeExecutionData = {
 				json: { test: 'value' },
 				pairedItem: { item: 0 },
 			};
 
-			const result = findPairedItemTroughWorkflowData(workflowRunData, item, 0);
+			const result = findPairedItemThroughWorkflowData(workflowRunData, item, 0);
 
 			expect(result).toBeUndefined();
+		});
+
+		describe('with a multi-input node', () => {
+			const task = (
+				source: Array<ISourceData | null>,
+				items: INodeExecutionData[],
+				outputIndex = 0,
+			): ITaskData => ({
+				source,
+				data: { main: [...Array<INodeExecutionData[]>(outputIndex).fill([]), items] },
+				executionTime: 0,
+				executionStatus: 'success',
+				executionIndex: 0,
+				startTime: 0,
+			});
+
+			it('should follow the second input when the first input has no source', () => {
+				const firstPairedItem: IPairedItemData = { item: 4 };
+				const item: INodeExecutionData = { json: {}, pairedItem: { item: 0, input: 1 } };
+				const workflowRunData = createRunExecutionData({
+					resultData: {
+						runData: {
+							trigger: [task([], [{ json: {}, pairedItem: firstPairedItem }])],
+							branchB: [
+								task([{ previousNode: 'trigger' }], [{ json: {}, pairedItem: { item: 0 } }]),
+							],
+							merge: [task([null, { previousNode: 'branchB' }], [item])],
+						},
+						lastNodeExecuted: 'merge',
+					},
+				});
+
+				expect(findPairedItemThroughWorkflowData(workflowRunData, item, 0)).toBe(firstPairedItem);
+			});
+
+			it('should follow the input that the paired item names when both inputs have a source', () => {
+				const pairedItemOfA: IPairedItemData = { item: 1 };
+				const pairedItemOfB: IPairedItemData = { item: 2 };
+				const item: INodeExecutionData = { json: {}, pairedItem: { item: 0, input: 1 } };
+				const workflowRunData = createRunExecutionData({
+					resultData: {
+						runData: {
+							branchA: [task([], [{ json: {}, pairedItem: pairedItemOfA }])],
+							branchB: [task([], [{ json: {}, pairedItem: pairedItemOfB }])],
+							merge: [task([{ previousNode: 'branchA' }, { previousNode: 'branchB' }], [item])],
+						},
+						lastNodeExecuted: 'merge',
+					},
+				});
+
+				expect(findPairedItemThroughWorkflowData(workflowRunData, item, 0)).toBe(pairedItemOfB);
+			});
+
+			it('should read the output that the source names', () => {
+				const firstPairedItem: IPairedItemData = { item: 3 };
+				const item: INodeExecutionData = { json: {}, pairedItem: { item: 0 } };
+				const workflowRunData = createRunExecutionData({
+					resultData: {
+						runData: {
+							if: [task([], [{ json: {}, pairedItem: firstPairedItem }], 1)],
+							last: [task([{ previousNode: 'if', previousNodeOutput: 1 }], [item])],
+						},
+						lastNodeExecuted: 'last',
+					},
+				});
+
+				expect(findPairedItemThroughWorkflowData(workflowRunData, item, 0)).toBe(firstPairedItem);
+			});
+
+			it('should return undefined when the input of the paired item has no source', () => {
+				const item: INodeExecutionData = { json: {}, pairedItem: { item: 0, input: 0 } };
+				const workflowRunData = createRunExecutionData({
+					resultData: {
+						runData: {
+							branchB: [task([], [{ json: {}, pairedItem: { item: 0 } }])],
+							merge: [task([null, { previousNode: 'branchB' }], [item])],
+						},
+						lastNodeExecuted: 'merge',
+					},
+				});
+
+				expect(findPairedItemThroughWorkflowData(workflowRunData, item, 0)).toBeUndefined();
+			});
 		});
 	});
 });
